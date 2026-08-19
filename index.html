@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sliding Window Flow Control Simulator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  </head>
+  <body>
+    <div id="app">
+      <!-- ===== SIDEBAR ===== -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+          <div class="brand-icon-wrap">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10A15.3 15.3 0 0 1 12 2z" stroke="currentColor" stroke-width="1.5"/></svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-name">CN SIMULATOR</div>
+            <div class="brand-sub">Sliding Window Protocol</div>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav" id="sidebarNav">
+          <a href="#section-dashboard" class="nav-item active">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="1" y="1" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="10" y="1" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="1" y="10" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="10" y="10" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/></svg>
+            <span>Dashboard</span>
+          </a>
+          <a href="#section-simulator" class="nav-item">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M9 5.5V9l2.5 1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <span>Simulator</span>
+          </a>
+          <a href="#section-eventlog" class="nav-item">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="2" y="2" width="14" height="14" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M5 6h8M5 9h6M5 12h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <span>Event Log</span>
+          </a>
+          <a href="#section-statistics" class="nav-item">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="2" y="10" width="3" height="6" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="7.5" y="6" width="3" height="10" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="13" y="2" width="3" height="14" rx="1" stroke="currentColor" stroke-width="1.5"/></svg>
+            <span>Statistics</span>
+          </a>
+          <a href="#section-performance" class="nav-item">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><polyline points="2,13 6,8 10,10 16,4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="6" cy="8" r="1.5" fill="currentColor"/><circle cx="10" cy="10" r="1.5" fill="currentColor"/><circle cx="16" cy="4" r="1.5" fill="currentColor"/></svg>
+            <span>Performance</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <span>v1.0 &mdash; Go-Back-N ARQ</span>
+        </div>
+      </aside>
+
+      <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+      <!-- ===== MAIN WRAPPER ===== -->
+      <div class="main-wrapper">
+        <!-- Top Header -->
+        <header class="top-header">
+          <div class="header-left">
+            <button class="mobile-menu-btn" id="mobileMenuBtn">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+            <div class="header-text">
+              <h1 class="top-header-title">Sliding Window Flow Control Simulator</h1>
+              <p class="top-header-subtitle">Reliable Data Transmission using Go-Back-N ARQ</p>
+            </div>
+          </div>
+          <div class="header-right">
+            <div class="status-badge status-idle" id="headerStatus">
+              <span class="status-dot status-dot-idle"></span>
+              READY
+            </div>
+          </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+          <!-- ===== DASHBOARD ===== -->
+          <section id="section-dashboard" class="content-section active">
+            <div class="section-header">
+              <h2 class="section-title">Dashboard</h2>
+              <p class="section-desc">Overview of the current simulation state</p>
+            </div>
+            <div class="overview-grid">
+              <div class="overview-card ov-card-primary">
+                <div class="ov-icon">
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="2" y="4" width="16" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M6 10h8M6 7h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </div>
+                <div class="ov-data">
+                  <div class="ov-value" id="overviewTotalFrames">8</div>
+                  <div class="ov-label">Total Frames</div>
+                </div>
+              </div>
+              <div class="overview-card ov-card-violet">
+                <div class="ov-icon">
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="3" y="5" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M7 10h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </div>
+                <div class="ov-data">
+                  <div class="ov-value" id="overviewCurrentWindow">&mdash;</div>
+                  <div class="ov-label">Current Window</div>
+                </div>
+              </div>
+              <div class="overview-card ov-card-blue">
+                <div class="ov-icon">
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 10h4l2-4 2 6 2-2h2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+                <div class="ov-data">
+                  <div class="ov-value" id="overviewFramesTransmitted">0</div>
+                  <div class="ov-label">Frames Transmitted</div>
+                </div>
+              </div>
+              <div class="overview-card ov-card-green">
+                <div class="ov-icon">
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 10l3 3 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+                </div>
+                <div class="ov-data">
+                  <div class="ov-value" id="overviewAcksReceived">0</div>
+                  <div class="ov-label">ACKs Received</div>
+                </div>
+              </div>
+              <div class="overview-card ov-card-red">
+                <div class="ov-icon">
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M7 7l6 6M13 7l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </div>
+                <div class="ov-data">
+                  <div class="ov-value" id="overviewLostFrames">0</div>
+                  <div class="ov-label">Lost Frames</div>
+                </div>
+              </div>
+              <div class="overview-card ov-card-amber">
+                <div class="ov-icon">
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M2 8a8 8 0 1 1 2 5.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M2 12V8h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+                </div>
+                <div class="ov-data">
+                  <div class="ov-value" id="overviewRetransmissions">0</div>
+                  <div class="ov-label">Retransmissions</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ===== SIMULATOR ===== -->
+          <section id="section-simulator" class="content-section">
+            <div class="section-header">
+              <h2 class="section-title">Simulator</h2>
+              <p class="section-desc">Configure and control the simulation parameters</p>
+            </div>
+
+            <!-- Configuration Card -->
+            <section class="card config-card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  <span class="card-icon">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 3v14M3 10h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                  </span>
+                  Simulation Configuration
+                </h3>
+              </div>
+              <div class="config-grid">
+                <div class="config-field">
+                  <label for="totalFrames">Total Frames</label>
+                  <input type="number" id="totalFrames" value="8" min="1" max="50" />
+                  <span class="field-error" id="errTotalFrames"></span>
+                </div>
+                <div class="config-field">
+                  <label for="windowSize">Window Size</label>
+                  <input type="number" id="windowSize" value="4" min="1" max="50" />
+                  <span class="field-error" id="errWindowSize"></span>
+                </div>
+                <div class="config-field">
+                  <label for="lossProbability">Frame Loss Probability (%)</label>
+                  <input type="number" id="lossProbability" value="20" min="0" max="50" />
+                  <span class="field-error" id="errLossProbability"></span>
+                </div>
+                <div class="config-field">
+                  <label for="txDelay">Transmission Delay (ms)</label>
+                  <input type="number" id="txDelay" value="1000" min="100" max="10000" step="100" />
+                  <span class="field-error" id="errTxDelay"></span>
+                </div>
+              </div>
+              <div class="config-actions">
+                <button class="btn btn-primary" id="btnStart">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><polygon points="4,2 14,8 4,14" fill="currentColor"/></svg>
+                  Start Simulation
+                </button>
+                <button class="btn btn-secondary" id="btnPause" disabled>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="3" y="2" width="3.5" height="12" rx="1" fill="currentColor"/><rect x="9.5" y="2" width="3.5" height="12" rx="1" fill="currentColor"/></svg>
+                  Pause
+                </button>
+                <button class="btn btn-secondary" id="btnResume" disabled>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><polygon points="4,2 14,8 4,14" fill="currentColor"/></svg>
+                  Resume
+                </button>
+                <button class="btn btn-danger" id="btnReset">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 8a6 6 0 1 1 1.5 3.9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><polyline points="2,4 2,8 6,8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+                  Reset
+                </button>
+              </div>
+            </section>
+
+            <!-- Status Cards Row -->
+            <div class="sim-status-row">
+              <div class="card sim-status-card">
+                <div class="card-header">
+                  <h3 class="card-title">
+                    <span class="card-icon">
+                      <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M10 6.5V10l2 1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                    </span>
+                    Simulation Status
+                  </h3>
+                </div>
+                <div class="sim-status-body">
+                  <span class="ws-value ws-status-idle" id="wsStatus">Idle</span>
+                </div>
+              </div>
+
+              <div class="card sim-window-card">
+                <div class="card-header">
+                  <h3 class="card-title">
+                    <span class="card-icon sim-window-icon">
+                      <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="3" y="5" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M7 10h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                    </span>
+                    Current Window
+                  </h3>
+                </div>
+                <div class="sim-window-body">
+                  <span class="sim-window-range" id="wsPosition">&mdash;</span>
+                  <div class="sim-window-details">
+                    <div class="sim-window-detail">
+                      <span class="sim-window-detail-label">Size</span>
+                      <span class="sim-window-detail-value" id="wsSize">&mdash;</span>
+                    </div>
+                    <div class="sim-window-detail-sep"></div>
+                    <div class="sim-window-detail">
+                      <span class="sim-window-detail-label">Frame</span>
+                      <span class="sim-window-detail-value" id="wsCurrentFrame">&mdash;</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Transmission Card -->
+            <section class="card transmission-card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  <span class="card-icon">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 10h4l2-4 2 6 2-2h2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                  Live Transmission
+                </h3>
+                <div class="current-window-badge" id="currentWindowDisplay">&mdash;</div>
+              </div>
+              <div class="simulation-area">
+                <!-- Sender Panel -->
+                <div class="sender-panel">
+                  <div class="panel-header">
+                    <h4 class="panel-title">
+                      <span class="panel-icon sender-icon">
+                        <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><rect x="2" y="4" width="16" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M6 10h8M6 7h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                      </span>
+                      Sender
+                    </h4>
+                    <span class="panel-badge sender-badge">Source</span>
+                  </div>
+                  <div class="sender-frames" id="senderFrames">
+                    <div class="frame-empty-msg" id="senderEmptyMsg">Configure and press Start to generate frames</div>
+                  </div>
+                </div>
+
+                <!-- Transmission Channel -->
+                <div class="transmission-channel">
+                  <div class="channel-label">TX Channel</div>
+                  <div class="channel-line">
+                    <div class="channel-arrow">
+                      <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 10h12m-5-5l5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </div>
+                  </div>
+                  <div class="channel-packets" id="channelPackets"></div>
+                  <div class="channel-label channel-label-ack">ACK Channel</div>
+                  <div class="channel-line channel-line-ack">
+                    <div class="channel-arrow channel-arrow-ack">
+                      <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M16 10H4m5-5l-5 5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </div>
+                  </div>
+                  <div class="channel-packets" id="channelAckPackets"></div>
+                </div>
+
+                <!-- Receiver Panel -->
+                <div class="receiver-panel">
+                  <div class="panel-header">
+                    <h4 class="panel-title">
+                      <span class="panel-icon receiver-icon">
+                        <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><rect x="2" y="4" width="16" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M7 10l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </span>
+                      Receiver
+                    </h4>
+                    <span class="panel-badge receiver-badge">Destination</span>
+                  </div>
+                  <div class="receiver-frames" id="receiverFrames">
+                    <div class="frame-empty-msg" id="receiverEmptyMsg">Waiting for frames...</div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Completion Card (inline, Simulator tab only) -->
+            <div class="completion-inline" id="completionOverlay">
+              <div class="completion-card">
+                <div class="completion-icon">&#10003;</div>
+                <h2 class="completion-title">TRANSMISSION COMPLETED &#10003;</h2>
+                <p class="completion-subtitle" id="completionSubtitle">All frames successfully acknowledged</p>
+                <div class="completion-stats">
+                  <div class="completion-stat">
+                    <span class="cs-value" id="csTotalFrames">0</span>
+                    <span class="cs-label">Total Frames</span>
+                  </div>
+                  <div class="completion-stat">
+                    <span class="cs-value" id="csFramesTransmitted">0</span>
+                    <span class="cs-label">Frames Transmitted</span>
+                  </div>
+                  <div class="completion-stat">
+                    <span class="cs-value" id="csSuccessful">0</span>
+                    <span class="cs-label">Successful</span>
+                  </div>
+                  <div class="completion-stat">
+                    <span class="cs-value" id="csAcksReceived">0</span>
+                    <span class="cs-label">ACKs Received</span>
+                  </div>
+                  <div class="completion-stat">
+                    <span class="cs-value" id="csLostFrames">0</span>
+                    <span class="cs-label">Lost Frames</span>
+                  </div>
+                  <div class="completion-stat">
+                    <span class="cs-value" id="csRetransmissions">0</span>
+                    <span class="cs-label">Retransmissions</span>
+                  </div>
+                </div>
+                <div class="completion-efficiency">
+                  Network Efficiency: <span id="csEfficiency">0.00%</span>
+                </div>
+                <button class="btn btn-primary btn-run-again" id="btnRunAgain">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 8a6 6 0 1 1 1.5 3.9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><polyline points="2,4 2,8 6,8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+                  Run Again
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- ===== EVENT LOG ===== -->
+          <section id="section-eventlog" class="content-section">
+            <div class="section-header">
+              <h2 class="section-title">Event Log</h2>
+              <p class="section-desc">Real-time simulation events and transmission log</p>
+            </div>
+            <div class="card event-log-card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  <span class="card-icon log-icon">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="3" y="2" width="14" height="16" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                  </span>
+                  Event Log
+                </h3>
+              </div>
+              <div class="event-log" id="eventLog">
+                <div class="log-entry log-info">
+                  <span class="log-time">00:00.000</span>
+                  <span class="log-msg">Waiting for simulation...</span>
+                </div>
+                <div class="log-entry log-info">
+                  <span class="log-time">00:00.000</span>
+                  <span class="log-msg">No transmission started.</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ===== STATISTICS ===== -->
+          <section id="section-statistics" class="content-section">
+            <div class="section-header">
+              <h2 class="section-title">Statistics</h2>
+              <p class="section-desc">Detailed transmission metrics and network efficiency</p>
+            </div>
+            <div class="card stats-card">
+              <div class="stats-grid" id="statsGrid">
+                <div class="stat-item">
+                  <div class="stat-value" id="statTotalFrames">8</div>
+                  <div class="stat-label">Total Frames</div>
+                </div>
+                <div class="stat-item">
+                  <div class="stat-value" id="statFramesSent">0</div>
+                  <div class="stat-label">Frames Transmitted</div>
+                </div>
+                <div class="stat-item">
+                  <div class="stat-value" id="statSuccessfullyReceived">0</div>
+                  <div class="stat-label">Successfully Received</div>
+                </div>
+                <div class="stat-item">
+                  <div class="stat-value" id="statAcksReceived">0</div>
+                  <div class="stat-label">ACKs Received</div>
+                </div>
+                <div class="stat-item">
+                  <div class="stat-value" id="statLostFrames">0</div>
+                  <div class="stat-label">Lost Frames</div>
+                </div>
+                <div class="stat-item">
+                  <div class="stat-value" id="statRetransmissions">0</div>
+                  <div class="stat-label">Retransmissions</div>
+                </div>
+                <div class="stat-item">
+                  <div class="stat-value" id="statCurrentWindow">&mdash;</div>
+                  <div class="stat-label">Current Window</div>
+                </div>
+                <div class="stat-item">
+                  <div class="stat-value" id="statCurrentFrame">&mdash;</div>
+                  <div class="stat-label">Current Frame</div>
+                </div>
+                <div class="stat-item">
+                  <div class="stat-value stat-status-idle" id="statSimStatus">Idle</div>
+                  <div class="stat-label">Simulation Status</div>
+                </div>
+              </div>
+              <div class="efficiency-section">
+                <div class="efficiency-header">
+                  <span class="efficiency-label">Network Efficiency</span>
+                  <span class="efficiency-value" id="statEfficiency">0.00%</span>
+                </div>
+                <div class="efficiency-bar">
+                  <div class="efficiency-fill" id="efficiencyFill"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ===== PERFORMANCE ===== -->
+          <section id="section-performance" class="content-section">
+            <div class="section-header">
+              <h2 class="section-title">Performance</h2>
+              <p class="section-desc">Network efficiency visualization and transmission analysis</p>
+            </div>
+            <div class="card chart-card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  <span class="card-icon chart-icon">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><polyline points="3,14 7,8 11,11 17,4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="7" cy="8" r="1.5" fill="currentColor"/><circle cx="11" cy="11" r="1.5" fill="currentColor"/><circle cx="17" cy="4" r="1.5" fill="currentColor"/></svg>
+                  </span>
+                  Transmission Performance
+                </h3>
+              </div>
+              <div class="chart-area" id="chartArea">
+                <canvas id="transmissionChart"></canvas>
+              </div>
+            </div>
+          </section>
+
+        </main>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
