@@ -63,6 +63,7 @@ const sidebarEl = document.getElementById('sidebar')
 const sidebarOverlayEl = document.getElementById('sidebarOverlay')
 const mobileMenuBtnEl = document.getElementById('mobileMenuBtn')
 const sidebarNavEl = document.getElementById('sidebarNav')
+const sidebarCloseBtnEl = document.getElementById('sidebarCloseBtn')
 const currentWindowDisplayEl = document.getElementById('currentWindowDisplay')
 
 const overviewTotalFramesEl = document.getElementById('overviewTotalFrames')
@@ -153,29 +154,86 @@ function initSidebarNav() {
     if (mainWrapper) mainWrapper.scrollTop = 0
   }
 
+  function openSidebar() {
+    sidebarEl.classList.add('open')
+    sidebarOverlayEl.classList.add('active')
+    document.body.classList.add('sidebar-open')
+  }
+
+  function closeSidebar() {
+    sidebarEl.classList.remove('open')
+    sidebarOverlayEl.classList.remove('active')
+    document.body.classList.remove('sidebar-open')
+  }
+
+  function isMobileView() {
+    return window.innerWidth <= 1024
+  }
+
   sidebarNavEl.addEventListener('click', (e) => {
     const navItem = e.target.closest('.nav-item')
     if (!navItem) return
     e.preventDefault()
     const targetId = navItem.getAttribute('href').substring(1)
     switchTab(targetId)
-    sidebarEl.classList.remove('open')
-    sidebarOverlayEl.classList.remove('active')
+    if (isMobileView()) closeSidebar()
   })
 
   if (mobileMenuBtnEl) {
     mobileMenuBtnEl.addEventListener('click', () => {
-      sidebarEl.classList.toggle('open')
-      sidebarOverlayEl.classList.toggle('active')
+      if (sidebarEl.classList.contains('open')) {
+        closeSidebar()
+      } else {
+        openSidebar()
+      }
     })
   }
 
   if (sidebarOverlayEl) {
     sidebarOverlayEl.addEventListener('click', () => {
-      sidebarEl.classList.remove('open')
-      sidebarOverlayEl.classList.remove('active')
+      closeSidebar()
     })
   }
+
+  if (sidebarCloseBtnEl) {
+    sidebarCloseBtnEl.addEventListener('click', () => {
+      closeSidebar()
+    })
+  }
+
+  let touchStartX = 0
+  let touchStartY = 0
+  let isSwiping = false
+
+  sidebarEl.addEventListener('touchstart', (e) => {
+    touchStartX = e.touches[0].clientX
+    touchStartY = e.touches[0].clientY
+    isSwiping = true
+  }, { passive: true })
+
+  sidebarEl.addEventListener('touchmove', (e) => {
+    if (!isSwiping) return
+    const deltaX = e.touches[0].clientX - touchStartX
+    const deltaY = e.touches[0].clientY - touchStartY
+    if (Math.abs(deltaY) > Math.abs(deltaX)) {
+      isSwiping = false
+    }
+  }, { passive: true })
+
+  sidebarEl.addEventListener('touchend', (e) => {
+    if (!isSwiping) return
+    isSwiping = false
+    const deltaX = e.changedTouches[0].clientX - touchStartX
+    if (deltaX < -60 && isMobileView()) {
+      closeSidebar()
+    }
+  }, { passive: true })
+
+  window.addEventListener('resize', () => {
+    if (!isMobileView() && sidebarEl.classList.contains('open')) {
+      closeSidebar()
+    }
+  })
 }
 
 initSidebarNav()

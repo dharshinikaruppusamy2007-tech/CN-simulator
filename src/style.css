@@ -89,6 +89,7 @@ body {
   left: 0;
   width: var(--sidebar-width);
   height: 100vh;
+  height: 100dvh;
   background: var(--sidebar-bg);
   display: flex;
   flex-direction: column;
@@ -96,6 +97,8 @@ body {
   overflow-y: auto;
   overflow-x: hidden;
   transition: transform 0.3s ease;
+  -webkit-overflow-scrolling: touch;
+  will-change: transform;
 }
 
 .sidebar-brand {
@@ -157,6 +160,9 @@ body {
   font-weight: 500;
   transition: all var(--transition);
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  min-height: 44px;
 }
 
 .nav-item:hover { color: #fff; background: rgba(167, 139, 250, 0.10); }
@@ -182,9 +188,10 @@ body {
   z-index: 999;
   opacity: 0;
   transition: opacity 0.3s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.sidebar-overlay.active { opacity: 1; }
+.sidebar-overlay.active { opacity: 1; pointer-events: auto; }
 
 /* ============================================
    MAIN WRAPPER & HEADER
@@ -217,14 +224,17 @@ body {
   display: none;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border: none;
   border-radius: var(--radius-sm);
   background: var(--gray-100);
   color: var(--gray-600);
   cursor: pointer;
   transition: all var(--transition);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  flex-shrink: 0;
 }
 
 .mobile-menu-btn:hover { background: var(--gray-200); color: var(--gray-800); }
@@ -1351,7 +1361,8 @@ body {
 @media (max-width: 1024px) {
   .sidebar { transform: translateX(-100%); }
   .sidebar.open { transform: translateX(0); }
-  .sidebar-overlay { display: block; }
+  .sidebar-overlay { display: block; pointer-events: none; }
+  .sidebar-overlay.active { pointer-events: auto; }
   .main-wrapper { margin-left: 0; }
   .mobile-menu-btn { display: flex; }
 }
@@ -1402,4 +1413,44 @@ body {
   .sim-window-range { font-size: 1.2rem; }
 
   .frame-item { width: 40px; height: 40px; }
+}
+
+/* ============================================
+   BODY SCROLL LOCK (mobile drawer open)
+   ============================================ */
+body.sidebar-open {
+  overflow: hidden;
+  position: fixed;
+  width: 100%;
+}
+
+/* ============================================
+   SIDEBAR CLOSE BUTTON (mobile)
+   ============================================ */
+.sidebar-close-btn {
+  display: none;
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #C4B5FD;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition);
+  -webkit-tap-highlight-color: transparent;
+  z-index: 10;
+}
+
+.sidebar-close-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+@media (max-width: 1024px) {
+  .sidebar-close-btn { display: flex; }
 }
